@@ -1,0 +1,1924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>WASSCE Study Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
+  <style>
+    :root {
+      --bg: #030712;
+      --panel: #0b1329;
+      --panel-2: #101a35;
+      --panel-3: #1e1b4b;
+      --line: rgba(148, 163, 184, 0.14);
+      --text: #e5eefc;
+      --muted: #8ea0c5;
+      --blue: #2563eb;
+      --blue-2: #3b82f6;
+      --green: #22c55e;
+      --orange: #f97316;
+      --danger: #ef4444;
+      --shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      --radius-xl: 28px;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      --container: min(100%, 480px);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      height: 100%;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at 20% 0%, rgba(37, 99, 235, 0.15), transparent 28%),
+        radial-gradient(circle at 80% 15%, rgba(59, 130, 246, 0.12), transparent 26%),
+        linear-gradient(180deg, #030712 0%, #050b17 100%);
+      color: var(--text);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .app {
+      width: var(--container);
+      margin: 0 auto;
+      min-height: 100vh;
+      padding: 14px 14px 18px;
+      position: relative;
+    }
+
+    .top-glow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 30% 15%, rgba(37, 99, 235, 0.14), transparent 18%),
+        radial-gradient(circle at 70% 12%, rgba(59, 130, 246, 0.12), transparent 16%),
+        radial-gradient(circle at 50% 100%, rgba(37, 99, 235, 0.08), transparent 24%);
+      z-index: -1;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(11, 19, 41, 0.82);
+      backdrop-filter: blur(18px);
+      box-shadow: var(--shadow);
+    }
+
+    .ribbon {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .ribbon .days {
+      font-size: 0.88rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .status-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .signal {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      width: 14px;
+      height: 12px;
+    }
+
+    .signal span {
+      width: 2px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, var(--blue-2), var(--blue));
+      display: block;
+    }
+
+    .signal span:nth-child(1) { height: 4px; opacity: 0.45; }
+    .signal span:nth-child(2) { height: 7px; opacity: 0.65; }
+    .signal span:nth-child(3) { height: 10px; }
+    .battery {
+      position: relative;
+      width: 18px;
+      height: 10px;
+      border: 1.5px solid rgba(148, 163, 184, 0.8);
+      border-radius: 3px;
+      display: inline-block;
+    }
+    .battery::after {
+      content: "";
+      position: absolute;
+      right: -3px;
+      top: 2px;
+      width: 2px;
+      height: 4px;
+      border-radius: 0 2px 2px 0;
+      background: rgba(148, 163, 184, 0.8);
+    }
+    .battery .level {
+      position: absolute;
+      inset: 1px;
+      width: 72%;
+      border-radius: 2px;
+      background: linear-gradient(90deg, #22c55e, #3b82f6);
+    }
+
+    .hero {
+      margin-top: 14px;
+      padding: 18px 16px 16px;
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      border-radius: var(--radius-xl);
+      background:
+        linear-gradient(180deg, rgba(11, 19, 41, 0.94), rgba(7, 12, 27, 0.92)),
+        radial-gradient(circle at top left, rgba(37, 99, 235, 0.12), transparent 45%);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: auto -28px -36px auto;
+      width: 160px;
+      height: 160px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(59, 130, 246, 0.18), transparent 68%);
+      filter: blur(10px);
+      pointer-events: none;
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .profile {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 18px;
+      background:
+        linear-gradient(135deg, rgba(59, 130, 246, 0.95), rgba(37, 99, 235, 0.4)),
+        linear-gradient(135deg, #0b1329, #1e1b4b);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 16px 35px rgba(37, 99, 235, 0.25);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.02rem;
+      letter-spacing: 0.04em;
+    }
+
+    .profile h1 {
+      margin: 0;
+      font-size: 1.02rem;
+      line-height: 1.2;
+      letter-spacing: -0.03em;
+    }
+
+    .profile p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.82rem;
+      line-height: 1.4;
+    }
+
+    .online-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 999px;
+      background: rgba(16, 26, 53, 0.95);
+      color: #bfdbfe;
+      border: 1px solid rgba(59, 130, 246, 0.18);
+      font-size: 0.75rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .pulse {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.45);
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.42); }
+      70% { box-shadow: 0 0 0 10px rgba(34, 197, 94, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+    }
+
+    .section {
+      margin-top: 14px;
+    }
+
+    .section-title {
+      margin: 0 0 10px;
+      font-size: 0.95rem;
+      letter-spacing: -0.02em;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .metric-card,
+    .clock-card,
+    .feature-card,
+    .leaderboard,
+    .board-item {
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      background: linear-gradient(180deg, rgba(11, 19, 41, 0.98), rgba(8, 15, 32, 0.96));
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.32);
+    }
+
+    .metric-card {
+      border-radius: 18px;
+      padding: 14px 12px;
+      min-height: 94px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .metric-label {
+      color: var(--muted);
+      font-size: 0.76rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .metric-value {
+      font-size: 1.38rem;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      margin-top: 6px;
+    }
+
+    .metric-sub {
+      color: rgba(229, 238, 252, 0.64);
+      font-size: 0.78rem;
+      line-height: 1.35;
+    }
+
+    .orange { color: var(--orange); }
+    .green { color: var(--green); }
+    .blue { color: var(--blue-2); }
+
+    .clock-card {
+      margin-top: 14px;
+      border-radius: var(--radius-xl);
+      padding: 18px 16px 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .clock-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .clock-title {
+      font-size: 0.86rem;
+      color: var(--muted);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .clock-time {
+      font-size: 3.05rem;
+      line-height: 1;
+      font-weight: 800;
+      letter-spacing: -0.08em;
+      margin: 8px 0 14px;
+    }
+
+    .clock-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--muted);
+      font-size: 0.78rem;
+      margin-bottom: 14px;
+      gap: 12px;
+    }
+
+    .progress-shell {
+      width: 100%;
+      height: 9px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.12);
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--blue), var(--blue-2));
+      box-shadow: 0 0 18px rgba(59, 130, 246, 0.35);
+      transition: width 0.35s ease;
+    }
+
+    .primary-btn {
+      width: 100%;
+      min-height: 52px;
+      border-radius: 18px;
+      background: linear-gradient(90deg, var(--blue), var(--blue-2));
+      color: white;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      box-shadow: 0 14px 30px rgba(37, 99, 235, 0.35);
+      transition: transform 0.2s ease, filter 0.2s ease;
+    }
+
+    .primary-btn:active,
+    .feature-card:active,
+    .icon-btn:active {
+      transform: translateY(1px) scale(0.99);
+      filter: brightness(1.02);
+    }
+
+    .feature-grid {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .feature-card {
+      min-height: 100px;
+      border-radius: 22px;
+      padding: 13px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+    }
+
+    .feature-card .icon {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: 14px;
+      font-size: 1.15rem;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+    }
+
+    .ui-icon {
+      width: 20px;
+      height: 20px;
+      display: block;
+      color: #dbeafe;
+    }
+
+    .feature-card .label {
+      font-size: 0.9rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .feature-card .desc {
+      font-size: 0.76rem;
+      line-height: 1.4;
+      color: var(--muted);
+    }
+
+    .feature-card.ai {
+      grid-column: span 2;
+      border: 1px solid rgba(59, 130, 246, 0.55);
+      background:
+        linear-gradient(135deg, rgba(11, 19, 41, 0.96), rgba(30, 27, 75, 0.96)),
+        radial-gradient(circle at top right, rgba(59, 130, 246, 0.18), transparent 38%);
+      box-shadow: 0 18px 40px rgba(30, 27, 75, 0.3);
+    }
+
+    .feature-card.ai::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: linear-gradient(120deg, rgba(59, 130, 246, 0.18), transparent 45%, rgba(59, 130, 246, 0.08));
+      pointer-events: none;
+    }
+
+    .leaderboard {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: var(--radius-xl);
+    }
+
+    .leaderboard-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .leaderboard-head h2 {
+      margin: 0;
+      font-size: 0.96rem;
+      letter-spacing: -0.02em;
+    }
+
+    .leaderboard-head span {
+      color: var(--muted);
+      font-size: 0.76rem;
+    }
+
+    .board-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .board-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 18px;
+    }
+
+    .rank-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.8), rgba(30, 27, 75, 0.95));
+      display: grid;
+      place-items: center;
+      font-size: 0.85rem;
+      font-weight: 800;
+      flex: 0 0 auto;
+    }
+
+    .student {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .student .name {
+      font-size: 0.94rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .student .meta {
+      color: var(--muted);
+      font-size: 0.76rem;
+      line-height: 1.35;
+    }
+
+    .score {
+      font-size: 1rem;
+      font-weight: 800;
+      color: #dbeafe;
+    }
+
+    .score-strip {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.12);
+      margin-top: 8px;
+      overflow: hidden;
+    }
+
+    .score-strip span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, rgba(59, 130, 246, 0.9), rgba(59, 130, 246, 0.45));
+    }
+
+    .floating-help {
+      position: fixed;
+      right: max(14px, calc((100vw - 480px) / 2 + 14px));
+      bottom: 18px;
+      width: 56px;
+      height: 56px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, var(--blue), #1d4ed8);
+      color: white;
+      font-size: 1.35rem;
+      font-weight: 800;
+      box-shadow: 0 18px 30px rgba(37, 99, 235, 0.45);
+      z-index: 18;
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at top, rgba(37, 99, 235, 0.18), transparent 35%),
+        linear-gradient(180deg, #030712 0%, #050816 100%);
+      z-index: 20;
+      transform: translateY(100%);
+      transition: transform 0.34s cubic-bezier(0.2, 0.8, 0.2, 1);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .overlay.open {
+      transform: translateY(0);
+    }
+
+    .quiz-overlay {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at top, rgba(59, 130, 246, 0.16), transparent 35%),
+        linear-gradient(180deg, #030712 0%, #050816 100%);
+      z-index: 19;
+      transform: translateY(100%);
+      transition: transform 0.34s cubic-bezier(0.2, 0.8, 0.2, 1);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .quiz-overlay.open {
+      transform: translateY(0);
+    }
+
+    .quiz-shell {
+      width: var(--container);
+      margin: 0 auto;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      padding: 12px 12px calc(12px + env(safe-area-inset-bottom));
+    }
+
+    .quiz-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 20px;
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      background: rgba(11, 19, 41, 0.88);
+      backdrop-filter: blur(18px);
+      box-shadow: var(--shadow);
+    }
+
+    .quiz-title-wrap {
+      min-width: 0;
+    }
+
+    .quiz-title-wrap h3 {
+      margin: 0;
+      font-size: 1rem;
+      letter-spacing: -0.02em;
+    }
+
+    .quiz-title-wrap p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.78rem;
+      line-height: 1.45;
+    }
+
+    .quiz-panel {
+      margin-top: 12px;
+      flex: 1;
+      min-height: 0;
+      border-radius: 26px;
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      background: rgba(8, 15, 32, 0.88);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .quiz-list {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      padding: 14px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .quiz-card {
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      background: linear-gradient(180deg, rgba(11, 19, 41, 0.98), rgba(8, 15, 32, 0.96));
+      border-radius: 20px;
+      padding: 14px;
+      text-align: left;
+      color: var(--text);
+      display: grid;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .quiz-card.active {
+      border-color: rgba(59, 130, 246, 0.55);
+      background: linear-gradient(135deg, rgba(11, 19, 41, 0.98), rgba(30, 27, 75, 0.98));
+      box-shadow: 0 18px 40px rgba(30, 27, 75, 0.24);
+    }
+
+    .quiz-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .quiz-name {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .quiz-meta {
+      color: var(--muted);
+      font-size: 0.78rem;
+      line-height: 1.4;
+    }
+
+    .quiz-tag {
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: rgba(37, 99, 235, 0.18);
+      color: #bfdbfe;
+      border: 1px solid rgba(59, 130, 246, 0.16);
+      font-size: 0.72rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .quiz-footer {
+      display: grid;
+      grid-template-columns: 1fr 88px;
+      gap: 10px;
+      padding: 12px;
+      border-top: 1px solid rgba(148, 163, 184, 0.1);
+      background: rgba(6, 11, 24, 0.98);
+    }
+
+    .quiz-start {
+      min-height: 50px;
+      border-radius: 16px;
+      background: linear-gradient(90deg, var(--blue), var(--blue-2));
+      color: white;
+      font-weight: 800;
+    }
+
+    .quiz-close {
+      min-height: 50px;
+      border-radius: 16px;
+      background: rgba(148, 163, 184, 0.08);
+      color: var(--text);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      font-weight: 800;
+    }
+
+    .overlay-shell {
+      width: var(--container);
+      margin: 0 auto;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      padding: 12px 12px calc(12px + env(safe-area-inset-bottom));
+    }
+
+    .overlay-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 12px;
+      border-radius: 20px;
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      background: rgba(11, 19, 41, 0.88);
+      backdrop-filter: blur(18px);
+    }
+
+    .overlay-status {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .overlay-status .topline {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: #bfdbfe;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 18px rgba(34, 197, 94, 0.45);
+    }
+
+    .overlay-status .subline {
+      color: var(--muted);
+      font-size: 0.76rem;
+    }
+
+    .close-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: rgba(148, 163, 184, 0.08);
+      color: var(--text);
+      font-size: 1.4rem;
+      font-weight: 500;
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      flex: 0 0 auto;
+    }
+
+    .viewfinder {
+      margin-top: 12px;
+      border-radius: 26px;
+      overflow: hidden;
+      border: 1px solid rgba(59, 130, 246, 0.16);
+      background: linear-gradient(180deg, rgba(11, 19, 41, 0.98), rgba(8, 15, 32, 0.96));
+      box-shadow: var(--shadow);
+      position: relative;
+    }
+
+    .viewfinder .camera-stage {
+      position: relative;
+      aspect-ratio: 4 / 5;
+      min-height: 320px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 20%, rgba(59, 130, 246, 0.18), transparent 28%),
+        linear-gradient(180deg, rgba(11, 19, 41, 0.92), rgba(3, 7, 18, 0.98));
+    }
+
+    video,
+    canvas {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    canvas {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .camera-placeholder {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      text-align: center;
+      color: #cbd5e1;
+    }
+
+    .camera-placeholder .badge {
+      width: 74px;
+      height: 74px;
+      border-radius: 24px;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 14px;
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.28), rgba(30, 27, 75, 0.42));
+      border: 1px solid rgba(59, 130, 246, 0.22);
+      color: #dbeafe;
+    }
+
+    .camera-placeholder h3 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+      letter-spacing: -0.02em;
+    }
+
+    .camera-placeholder p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.82rem;
+      line-height: 1.5;
+    }
+
+    .camera-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding: 12px;
+      border-top: 1px solid rgba(148, 163, 184, 0.1);
+      background: rgba(8, 15, 32, 0.95);
+    }
+
+    .action-btn {
+      min-height: 50px;
+      border-radius: 18px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+    }
+
+    .btn-icon {
+      width: 17px;
+      height: 17px;
+      display: inline-block;
+      vertical-align: -3px;
+      margin-right: 8px;
+      color: currentColor;
+    }
+
+    .capture-btn {
+      background: linear-gradient(90deg, var(--blue), var(--blue-2));
+      color: #fff;
+    }
+
+    .cancel-btn {
+      background: rgba(148, 163, 184, 0.09);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      color: var(--text);
+    }
+
+    .chat {
+      flex: 1;
+      margin-top: 12px;
+      min-height: 0;
+      border-radius: 26px;
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      background: rgba(8, 15, 32, 0.88);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow);
+    }
+
+    .chat-feed {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      scroll-behavior: smooth;
+    }
+
+    .bubble {
+      max-width: 88%;
+      padding: 12px 13px;
+      border-radius: 18px;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      letter-spacing: -0.01em;
+      word-wrap: break-word;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    .bubble.user {
+      align-self: flex-end;
+      background: linear-gradient(135deg, var(--blue), var(--blue-2));
+      color: #fff;
+      border-bottom-right-radius: 8px;
+      box-shadow: 0 12px 26px rgba(37, 99, 235, 0.25);
+    }
+
+    .bubble.ai {
+      align-self: flex-start;
+      background: linear-gradient(180deg, rgba(11, 19, 41, 0.98), rgba(9, 14, 29, 0.98));
+      color: var(--text);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      border-bottom-left-radius: 8px;
+    }
+
+    .bubble.system {
+      align-self: center;
+      max-width: 100%;
+      color: var(--muted);
+      background: transparent;
+      border: 1px dashed rgba(148, 163, 184, 0.16);
+      font-size: 0.8rem;
+    }
+
+    .bubble.loading {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .spinner {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2px solid rgba(148, 163, 184, 0.25);
+      border-top-color: var(--blue-2);
+      animation: spin 0.78s linear infinite;
+      flex: 0 0 auto;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .chat-footer {
+      border-top: 1px solid rgba(148, 163, 184, 0.1);
+      background: rgba(6, 11, 24, 0.98);
+      padding: 12px;
+      display: grid;
+      grid-template-columns: 48px 1fr 72px;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .icon-btn {
+      height: 48px;
+      border-radius: 16px;
+      background: rgba(148, 163, 184, 0.08);
+      color: var(--text);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      font-size: 1.05rem;
+      display: grid;
+      place-items: center;
+    }
+
+    .prompt {
+      height: 48px;
+      width: 100%;
+      border-radius: 16px;
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      background: rgba(11, 19, 41, 0.95);
+      color: var(--text);
+      padding: 0 14px;
+      outline: none;
+      min-width: 0;
+    }
+
+    .prompt::placeholder {
+      color: rgba(142, 160, 197, 0.75);
+    }
+
+    .send-btn {
+      height: 48px;
+      border-radius: 16px;
+      background: linear-gradient(90deg, var(--blue), var(--blue-2));
+      color: white;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (max-width: 420px) {
+      .app,
+      .overlay-shell {
+        padding-left: 12px;
+        padding-right: 12px;
+      }
+
+      .clock-time {
+        font-size: 2.8rem;
+      }
+
+      .feature-card {
+        min-height: 96px;
+      }
+
+      .bubble {
+        max-width: 92%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="top-glow" aria-hidden="true"></div>
+  <svg class="sr-only" aria-hidden="true" focusable="false" width="0" height="0">
+    <symbol id="icon-lightbulb" viewBox="0 0 24 24">
+      <path d="M9 18h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+      <path d="M10 21h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+      <path d="M8 13a7 7 0 1 1 8 0c-.8.6-1.4 1.5-1.7 2.4H9.7c-.3-.9-.9-1.8-1.7-2.4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+    </symbol>
+    <symbol id="icon-book" viewBox="0 0 24 24">
+      <path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H19v16H7.5A2.5 2.5 0 0 0 5 21V5.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+      <path d="M8 7h8M8 10h8M8 13h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+    </symbol>
+    <symbol id="icon-user" viewBox="0 0 24 24">
+      <path d="M20 20a8 8 0 1 0-16 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+      <circle cx="12" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8" />
+    </symbol>
+    <symbol id="icon-file" viewBox="0 0 24 24">
+      <path d="M8 3h6l5 5v13H8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+      <path d="M14 3v5h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+      <path d="M10 12h4M10 15h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+    </symbol>
+    <symbol id="icon-robot" viewBox="0 0 24 24">
+      <rect x="5" y="7" width="14" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.8" />
+      <path d="M12 4v3M9 21h6M12 12.5h0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+      <circle cx="10" cy="11" r="1" fill="currentColor" />
+      <circle cx="14" cy="11" r="1" fill="currentColor" />
+    </symbol>
+    <symbol id="icon-camera" viewBox="0 0 24 24">
+      <path d="M7 7h2l1.2-2h3.6L15 7h2a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-7a3 3 0 0 1 3-3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+      <circle cx="12" cy="13" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8" />
+    </symbol>
+  </svg>
+
+  <div class="app" id="app">
+    <header class="header">
+      <div class="ribbon">
+        <div class="days">69 Days to WASSCE</div>
+      </div>
+      <div class="status-group" aria-label="Connectivity status">
+        <span class="signal" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span>Stable</span>
+        <span class="battery" aria-hidden="true"><span class="level"></span></span>
+      </div>
+    </header>
+
+    <section class="hero" aria-label="Student overview">
+      <div class="hero-top">
+        <div class="profile">
+          <div class="avatar" aria-hidden="true">SHS</div>
+          <div>
+            <h1>WASSCE Study Portal</h1>
+            <p>Interactive text-scanner + master tutor AI for focused revision.</p>
+          </div>
+        </div>
+        <div class="online-pill"><span class="pulse" aria-hidden="true"></span> Study Sync</div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="metrics-heading">
+      <h2 class="section-title" id="metrics-heading">Profile Metrics</h2>
+      <div class="metrics">
+        <article class="metric-card">
+          <div>
+            <div class="metric-label">My Rank</div>
+            <div class="metric-value orange">#2</div>
+          </div>
+          <div class="metric-sub">Climbing the regional leaderboard.</div>
+        </article>
+        <article class="metric-card">
+          <div>
+            <div class="metric-label">Study Goal</div>
+            <div class="metric-value green">0%</div>
+          </div>
+          <div class="metric-sub">Kick off a session to begin progress tracking.</div>
+        </article>
+        <article class="metric-card">
+          <div>
+            <div class="metric-label">Questions Solved</div>
+            <div class="metric-value blue">18</div>
+          </div>
+          <div class="metric-sub">Precision drills from recent practice runs.</div>
+        </article>
+        <article class="metric-card">
+          <div>
+            <div class="metric-label">Focus Streak</div>
+            <div class="metric-value">7d</div>
+          </div>
+          <div class="metric-sub">Keep momentum with a Pomodoro sprint.</div>
+        </article>
+      </div>
+    </section>
+
+    <section class="clock-card" aria-labelledby="clock-heading">
+      <div class="clock-top">
+        <div>
+          <div class="clock-title" id="clock-heading">Focus Clock</div>
+          <div class="clock-meta">
+            <span id="session-label">Ready for a 25-minute study block</span>
+            <span id="clock-state">Idle</span>
+          </div>
+        </div>
+      </div>
+      <div class="clock-time" id="clock-time" aria-live="polite">25:00</div>
+      <div class="progress-shell" aria-hidden="true">
+        <div class="progress-bar" id="clock-progress"></div>
+      </div>
+      <button class="primary-btn" id="clock-button" type="button">START STUDY SESSION</button>
+    </section>
+
+    <section class="section" aria-labelledby="features-heading">
+      <h2 class="section-title" id="features-heading">Study Tools</h2>
+      <div class="feature-grid">
+        <button class="feature-card" type="button" aria-label="💡 Hard Quiz" title="💡 Hard Quiz">
+          <div class="icon" aria-hidden="true"><svg class="ui-icon"><use href="#icon-lightbulb"></use></svg></div>
+          <div>
+            <div class="label">Hard Quiz</div>
+            <div class="desc">Tough mixed questions for deeper recall.</div>
+          </div>
+        </button>
+        <button class="feature-card" type="button" aria-label="📕 Library" title="📕 Library">
+          <div class="icon" aria-hidden="true"><svg class="ui-icon"><use href="#icon-book"></use></svg></div>
+          <div>
+            <div class="label">Library</div>
+            <div class="desc">Browse core notes and revision packs.</div>
+          </div>
+        </button>
+        <button class="feature-card" type="button" aria-label="👤 Community" title="👤 Community">
+          <div class="icon" aria-hidden="true"><svg class="ui-icon"><use href="#icon-user"></use></svg></div>
+          <div>
+            <div class="label">Community</div>
+            <div class="desc">Compare progress with other learners.</div>
+          </div>
+        </button>
+        <button class="feature-card" type="button" aria-label="📄 Past Qs" title="📄 Past Qs">
+          <div class="icon" aria-hidden="true"><svg class="ui-icon"><use href="#icon-file"></use></svg></div>
+          <div>
+            <div class="label">Past Qs</div>
+            <div class="desc">Practice with previous exam prompts.</div>
+          </div>
+        </button>
+        <button class="feature-card ai" id="open-ai" type="button" aria-label="🤖 AI Assistant" title="🤖 AI Assistant">
+          <div class="icon" aria-hidden="true"><svg class="ui-icon"><use href="#icon-robot"></use></svg></div>
+          <div>
+            <div class="label">AI Assistant</div>
+            <div class="desc">Capture a question or ask for a step-by-step explanation.</div>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="quiz-heading">
+      <h2 class="section-title" id="quiz-heading">More Quizzes</h2>
+      <div class="feature-grid">
+        <button class="feature-card" type="button" data-quiz="mathematics">
+          <div class="icon" aria-hidden="true"><svg class="ui-icon"><use href="#icon-lightbulb"></use></svg></div>
+          <div>
+            <div class="label">Mathematics</div>
+            <div class="desc">Algebra, geometry, and speed drills.</div>
+          </div>
+        </button>
+        <button class="feature-card" type="button" data-quiz="english">
+          <div class="icon" aria-hidden="true"><svg class="ui-icon"><use href="#icon-book"></use></svg></div>
+          <div>
+            <div class="label">English</div>
+            <div class="desc">Grammar, comprehension, and essay prep.</div>
+          </div>
+        </button>
+        <button class="feature-card" type="button" data-quiz="science">
+          <div class="icon" aria-hidden="true"><svg class="ui-icon"><use href="#icon-file"></use></svg></div>
+          <div>
+            <div class="label">Science</div>
+            <div class="desc">Physics, chemistry, and biology items.</div>
+          </div>
+        </button>
+        <button class="feature-card" type="button" data-quiz="past-questions">
+          <div class="icon" aria-hidden="true"><svg class="ui-icon"><use href="#icon-user"></use></svg></div>
+          <div>
+            <div class="label">Past Qs</div>
+            <div class="desc">Timely mock papers and exam snapshots.</div>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <section class="leaderboard" aria-labelledby="leaderboard-heading">
+      <div class="leaderboard-head">
+        <h2 id="leaderboard-heading">Global Leaderboard</h2>
+        <span>Top students this week</span>
+      </div>
+      <div class="board-list">
+        <article class="board-item">
+          <div class="rank-badge">#1</div>
+          <div class="student">
+            <div class="name">Bentil Emmanuel</div>
+            <div class="meta">Mastery score: 490</div>
+            <div class="score-strip" aria-hidden="true"><span style="width: 98%"></span></div>
+          </div>
+          <div class="score">490</div>
+        </article>
+        <article class="board-item">
+          <div class="rank-badge">#2</div>
+          <div class="student">
+            <div class="name">Yuba</div>
+            <div class="meta">Mastery score: 420</div>
+            <div class="score-strip" aria-hidden="true"><span style="width: 84%"></span></div>
+          </div>
+          <div class="score">420</div>
+        </article>
+        <article class="board-item">
+          <div class="rank-badge">#3</div>
+          <div class="student">
+            <div class="name">Amina</div>
+            <div class="meta">Mastery score: 401</div>
+            <div class="score-strip" aria-hidden="true"><span style="width: 80%"></span></div>
+          </div>
+          <div class="score">401</div>
+        </article>
+      </div>
+    </section>
+  </div>
+
+  <button class="floating-help" id="help-btn" type="button" aria-label="Open AI Assistant">?</button>
+
+  <div class="overlay" id="assistant-overlay" aria-hidden="true">
+    <div class="overlay-shell">
+      <div class="overlay-header">
+        <div class="overlay-status">
+          <div class="topline"><span class="status-dot" aria-hidden="true"></span> Online | Master Tutor Mode</div>
+          <div class="subline">Scan a textbook question or chat directly for guided explanations.</div>
+        </div>
+        <button class="close-btn" id="close-ai" type="button" aria-label="Close assistant">×</button>
+      </div>
+
+      <section class="viewfinder" aria-label="Hardware viewfinder">
+        <div class="camera-stage" id="camera-stage">
+          <video id="camera-video" autoplay playsinline muted class="hidden"></video>
+          <canvas id="capture-canvas" aria-hidden="true"></canvas>
+          <div class="camera-placeholder" id="camera-placeholder">
+            <div>
+              <div class="badge" aria-hidden="true"><svg class="ui-icon" style="width:30px;height:30px"><use href="#icon-camera"></use></svg></div>
+              <h3>Hardware camera viewfinder ready</h3>
+              <p>Open the rear camera, frame a question, then tap Capture Question to OCR the text into the chat input.</p>
+            </div>
+          </div>
+        </div>
+        <div class="camera-actions">
+          <button class="action-btn capture-btn" id="capture-question" type="button"><svg class="btn-icon"><use href="#icon-camera"></use></svg>Capture Question</button>
+          <button class="action-btn cancel-btn" id="cancel-camera" type="button">Cancel</button>
+        </div>
+      </section>
+
+      <section class="chat" aria-label="Conversation area">
+        <div class="chat-feed" id="chat-feed" role="log" aria-live="polite" aria-relevant="additions text"></div>
+        <form class="chat-footer" id="chat-form">
+          <button class="icon-btn" id="camera-trigger" type="button" aria-label="Open camera"><svg class="ui-icon"><use href="#icon-camera"></use></svg></button>
+          <input class="prompt" id="prompt-input" type="text" placeholder="Ask a WASSCE question or paste OCR text..." autocomplete="off" />
+          <button class="send-btn" type="submit" id="send-btn">Send</button>
+        </form>
+      </section>
+    </div>
+  </div>
+
+  <div class="quiz-overlay" id="quiz-overlay" aria-hidden="true">
+    <div class="quiz-shell">
+      <div class="quiz-header">
+        <div class="quiz-title-wrap">
+          <h3 id="quiz-title">Hard Quiz Bank</h3>
+          <p id="quiz-subtitle">Tap a quiz tile to preview it, then start a revision round.</p>
+        </div>
+        <button class="close-btn" id="close-quiz" type="button" aria-label="Close quiz panel">×</button>
+      </div>
+
+      <section class="quiz-panel" aria-label="Quiz catalog">
+        <div class="quiz-list" id="quiz-list">
+          <button class="quiz-card active" type="button" data-quiz-card="hard-math">
+            <div class="quiz-card-head">
+              <div>
+                <div class="quiz-name">Hard Math Drill</div>
+                <div class="quiz-meta">12 mixed questions with algebra and ratio traps.</div>
+              </div>
+              <div class="quiz-tag">12 Qs</div>
+            </div>
+          </button>
+          <button class="quiz-card" type="button" data-quiz-card="chemistry">
+            <div class="quiz-card-head">
+              <div>
+                <div class="quiz-name">Chemistry Challenge</div>
+                <div class="quiz-meta">Stoichiometry, periodic trends, and ionic equations.</div>
+              </div>
+              <div class="quiz-tag">10 Qs</div>
+            </div>
+          </button>
+          <button class="quiz-card" type="button" data-quiz-card="english">
+            <div class="quiz-card-head">
+              <div>
+                <div class="quiz-name">English Mastery</div>
+                <div class="quiz-meta">Comprehension, lexicon, and essay structure.</div>
+              </div>
+              <div class="quiz-tag">15 Qs</div>
+            </div>
+          </button>
+          <button class="quiz-card" type="button" data-quiz-card="physics">
+            <div class="quiz-card-head">
+              <div>
+                <div class="quiz-name">Physics Sprint</div>
+                <div class="quiz-meta">Motion, energy, electricity, and unit conversions.</div>
+              </div>
+              <div class="quiz-tag">8 Qs</div>
+            </div>
+          </button>
+          <button class="quiz-card" type="button" data-quiz-card="biology">
+            <div class="quiz-card-head">
+              <div>
+                <div>
+                  <div class="quiz-name">Biology Checkpoint</div>
+                  <div class="quiz-meta">Cells, ecology, genetics, and exam-style recall.</div>
+                </div>
+              </div>
+              <div class="quiz-tag">9 Qs</div>
+            </div>
+          </button>
+          <button class="quiz-card" type="button" data-quiz-card="past-questions">
+            <div class="quiz-card-head">
+              <div>
+                <div class="quiz-name">Past Questions Vault</div>
+                <div class="quiz-meta">Recent WASSCE-style prompts across key subjects.</div>
+              </div>
+              <div class="quiz-tag">20 Qs</div>
+            </div>
+          </button>
+        </div>
+        <div class="quiz-footer">
+          <button class="quiz-start" id="start-quiz" type="button">Start Quiz</button>
+          <button class="quiz-close" id="close-quiz-2" type="button">Close</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const SYSTEM_PROMPT = 'You are an expert West African Senior School Certificate Examination (WASSCE) master tutor. Break down questions step-by-step so a high school student understands clearly. Always prioritize clean structure, logic steps, and numbers or bullets.';
+      const GEMINI_API_KEY = 'AIzaSyAb3cTSCPGXadqVxkwrPm7g-8WDaZN98fk';
+      const GEMINI_MODEL = 'gemini-3.5-flash';
+      const STREAM_ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:streamGenerateContent?alt=sse&key=${encodeURIComponent(GEMINI_API_KEY)}`;
+      const FALLBACK_ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`;
+
+      const overlay = document.getElementById('assistant-overlay');
+      const quizOverlay = document.getElementById('quiz-overlay');
+      const openAi = document.getElementById('open-ai');
+      const helpBtn = document.getElementById('help-btn');
+      const closeAi = document.getElementById('close-ai');
+      const closeQuiz = document.getElementById('close-quiz');
+      const closeQuizTwo = document.getElementById('close-quiz-2');
+      const startQuiz = document.getElementById('start-quiz');
+      const cancelCamera = document.getElementById('cancel-camera');
+      const cameraTrigger = document.getElementById('camera-trigger');
+      const captureQuestion = document.getElementById('capture-question');
+      const cameraVideo = document.getElementById('camera-video');
+      const cameraPlaceholder = document.getElementById('camera-placeholder');
+      const captureCanvas = document.getElementById('capture-canvas');
+      const chatFeed = document.getElementById('chat-feed');
+      const chatForm = document.getElementById('chat-form');
+      const promptInput = document.getElementById('prompt-input');
+      const sendBtn = document.getElementById('send-btn');
+      const clockButton = document.getElementById('clock-button');
+      const clockTime = document.getElementById('clock-time');
+      const clockProgress = document.getElementById('clock-progress');
+      const clockState = document.getElementById('clock-state');
+      const sessionLabel = document.getElementById('session-label');
+      const quizTitle = document.getElementById('quiz-title');
+      const quizSubtitle = document.getElementById('quiz-subtitle');
+      const quizCards = Array.from(document.querySelectorAll('[data-quiz-card]'));
+      const quizLaunchers = Array.from(document.querySelectorAll('[data-quiz], .feature-card[aria-label="💡 Hard Quiz"], .feature-card[aria-label="📄 Past Qs"]'));
+
+      const state = {
+        stream: null,
+        timer: null,
+        remaining: 25 * 60,
+        running: false,
+        messages: [],
+        generating: false,
+        ocrBusy: false,
+        selectedQuiz: 'hard-math'
+      };
+
+      const quizCatalog = {
+        'hard-math': {
+          title: 'Hard Math Drill',
+          subtitle: '12 mixed questions with algebra and ratio traps.'
+        },
+        chemistry: {
+          title: 'Chemistry Challenge',
+          subtitle: 'Stoichiometry, periodic trends, and ionic equations.'
+        },
+        english: {
+          title: 'English Mastery',
+          subtitle: 'Comprehension, lexicon, and essay structure.'
+        },
+        physics: {
+          title: 'Physics Sprint',
+          subtitle: 'Motion, energy, electricity, and unit conversions.'
+        },
+        biology: {
+          title: 'Biology Checkpoint',
+          subtitle: 'Cells, ecology, genetics, and exam-style recall.'
+        },
+        'past-questions': {
+          title: 'Past Questions Vault',
+          subtitle: 'Recent WASSCE-style prompts across key subjects.'
+        },
+        mathematics: {
+          title: 'Mathematics Booster',
+          subtitle: 'Algebra, geometry, and speed drills.'
+        },
+        science: {
+          title: 'Science Boost',
+          subtitle: 'Physics, chemistry, and biology items.'
+        }
+      };
+
+      function escapeHTML(value) {
+        return String(value)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatText(value) {
+        const escaped = escapeHTML(value);
+        const withBold = escaped.replace(/\*(.+?)\*/g, '<strong>$1</strong>');
+        return withBold.replace(/\n/g, '<br>');
+      }
+
+      function scrollChatToBottom() {
+        requestAnimationFrame(() => {
+          chatFeed.scrollTop = chatFeed.scrollHeight;
+        });
+      }
+
+      function renderBubble(message) {
+        const bubble = document.createElement('div');
+        bubble.className = `bubble ${message.role}${message.loading ? ' loading' : ''}`;
+        bubble.dataset.id = message.id;
+
+        if (message.loading) {
+          bubble.innerHTML = '<span class="spinner" aria-hidden="true"></span><span>AI is analyzing...</span>';
+        } else {
+          bubble.innerHTML = formatText(message.text || '');
+        }
+
+        chatFeed.appendChild(bubble);
+        scrollChatToBottom();
+        return bubble;
+      }
+
+      function upsertBubble(id, text, role = 'ai') {
+        const bubble = chatFeed.querySelector(`[data-id="${id}"]`);
+        if (!bubble) return;
+        bubble.className = `bubble ${role}`;
+        bubble.innerHTML = formatText(text);
+        scrollChatToBottom();
+      }
+
+      function addMessage(role, text, opts = {}) {
+        const id = opts.id || `${role}-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+        const message = { id, role, text, loading: Boolean(opts.loading) };
+        state.messages.push(message);
+        renderBubble(message);
+        return id;
+      }
+
+      function setLoading(isLoading) {
+        state.generating = isLoading;
+        sendBtn.disabled = isLoading;
+      }
+
+      function updateClockUI() {
+        const minutes = Math.floor(state.remaining / 60);
+        const seconds = state.remaining % 60;
+        clockTime.textContent = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+        const progress = 100 - ((state.remaining / (25 * 60)) * 100);
+        clockProgress.style.width = `${Math.max(0, Math.min(100, progress))}%`;
+      }
+
+      function finishTimer() {
+        clearInterval(state.timer);
+        state.timer = null;
+        state.running = false;
+        clockButton.textContent = 'START STUDY SESSION';
+        clockState.textContent = 'Complete';
+        sessionLabel.textContent = 'Session finished. Take a short reset, then restart.';
+        addMessage('system', 'Focus block complete. Hydrate, rest your eyes, then restart the next round.', { id: `session-${Date.now()}` });
+      }
+
+      function toggleTimer() {
+        if (state.running) {
+          clearInterval(state.timer);
+          state.timer = null;
+          state.running = false;
+          clockButton.textContent = 'START STUDY SESSION';
+          clockState.textContent = 'Paused';
+          sessionLabel.textContent = 'Session paused. Resume when you are ready.';
+          return;
+        }
+
+        if (state.remaining <= 0) {
+          state.remaining = 25 * 60;
+        }
+
+        state.running = true;
+        clockButton.textContent = 'PAUSE SESSION';
+        clockState.textContent = 'Active';
+        sessionLabel.textContent = 'Studying in progress. Stay focused until the session ends.';
+        state.timer = setInterval(() => {
+          state.remaining -= 1;
+          updateClockUI();
+          if (state.remaining <= 0) {
+            state.remaining = 0;
+            updateClockUI();
+            finishTimer();
+          }
+        }, 1000);
+      }
+
+      updateClockUI();
+
+      async function openOverlay() {
+        overlay.classList.add('open');
+        overlay.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+        promptInput.focus({ preventScroll: true });
+        if (!state.stream) {
+          await startCamera();
+        }
+      }
+
+      function closeOverlay() {
+        overlay.classList.remove('open');
+        overlay.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+        stopCamera();
+      }
+
+      function selectQuiz(quizId) {
+        state.selectedQuiz = quizId;
+        quizCards.forEach(card => {
+          card.classList.toggle('active', card.dataset.quizCard === quizId);
+        });
+        const selected = quizCatalog[quizId] || quizCatalog['hard-math'];
+        quizTitle.textContent = selected.title;
+        quizSubtitle.textContent = selected.subtitle;
+      }
+
+      function openQuiz(quizId = 'hard-math') {
+        selectQuiz(quizId);
+        quizOverlay.classList.add('open');
+        quizOverlay.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeQuizOverlay() {
+        quizOverlay.classList.remove('open');
+        quizOverlay.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+      }
+
+      async function startCamera() {
+        try {
+          if (state.stream) return;
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            cameraPlaceholder.classList.remove('hidden');
+            cameraPlaceholder.querySelector('h3').textContent = 'Camera not supported on this device';
+            cameraPlaceholder.querySelector('p').textContent = 'You can still type questions manually and send them to the tutor.';
+            return;
+          }
+          const stream = await navigator.mediaDevices.getUserMedia({
+            video: {
+              facingMode: { ideal: 'environment' },
+              width: { ideal: 1280 },
+              height: { ideal: 1600 }
+            },
+            audio: false
+          });
+          state.stream = stream;
+          cameraVideo.srcObject = stream;
+          cameraVideo.classList.remove('hidden');
+          cameraPlaceholder.classList.add('hidden');
+          await cameraVideo.play().catch(() => {});
+        } catch (error) {
+          cameraPlaceholder.classList.remove('hidden');
+          cameraPlaceholder.querySelector('h3').textContent = 'Camera permission needed';
+          cameraPlaceholder.querySelector('p').textContent = 'Allow rear camera access to capture textbook questions directly into OCR.';
+          addMessage('system', 'Camera access failed. You can still type your question manually.', { id: `camera-${Date.now()}` });
+        }
+      }
+
+      function stopCamera() {
+        if (state.stream) {
+          state.stream.getTracks().forEach(track => track.stop());
+          state.stream = null;
+        }
+        cameraVideo.pause();
+        cameraVideo.srcObject = null;
+        cameraVideo.classList.add('hidden');
+        cameraPlaceholder.classList.remove('hidden');
+      }
+
+      async function captureQuestionText() {
+        if (state.ocrBusy) return;
+        if (!state.stream || cameraVideo.videoWidth === 0) {
+          addMessage('system', 'Open the camera first so OCR can inspect the textbook page.', { id: `nocam-${Date.now()}` });
+          return;
+        }
+
+        state.ocrBusy = true;
+        captureQuestion.textContent = 'Analyzing...';
+        captureQuestion.disabled = true;
+
+        try {
+          const width = cameraVideo.videoWidth;
+          const height = cameraVideo.videoHeight;
+          captureCanvas.width = width;
+          captureCanvas.height = height;
+          const ctx = captureCanvas.getContext('2d', { willReadFrequently: true });
+          ctx.drawImage(cameraVideo, 0, 0, width, height);
+
+          const blob = await new Promise(resolve => captureCanvas.toBlob(resolve, 'image/png', 1));
+          if (!blob) throw new Error('Capture failed');
+          if (!window.Tesseract || typeof window.Tesseract.recognize !== 'function') {
+            throw new Error('Tesseract.js failed to load');
+          }
+
+          const { data } = await window.Tesseract.recognize(blob, 'eng', {
+            logger: () => {}
+          });
+          const extracted = (data.text || '').replace(/\s+/g, ' ').trim();
+          if (!extracted) {
+            addMessage('system', 'No readable question was detected. Try framing the page more tightly and capture again.', { id: `ocr-empty-${Date.now()}` });
+            return;
+          }
+
+          promptInput.value = extracted;
+          promptInput.focus({ preventScroll: true });
+          addMessage('system', `OCR text inserted into the prompt field: ${extracted}`, { id: `ocr-${Date.now()}` });
+        } catch (error) {
+          addMessage('system', 'OCR could not read the image. The camera frame may be too dim or blurred.', { id: `ocr-error-${Date.now()}` });
+        } finally {
+          captureQuestion.textContent = '📸 Capture Question';
+          captureQuestion.disabled = false;
+          state.ocrBusy = false;
+        }
+      }
+
+      function buildPayload(prompt) {
+        return {
+          systemInstruction: {
+            parts: [{ text: SYSTEM_PROMPT }]
+          },
+          contents: [
+            {
+              role: 'user',
+              parts: [{ text: prompt }]
+            }
+          ],
+          generationConfig: {
+            temperature: 0.35,
+            topP: 0.95,
+            topK: 32,
+            maxOutputTokens: 1024
+          }
+        };
+      }
+
+      function extractDelta(chunk) {
+        const candidates = chunk?.candidates || [];
+        for (const candidate of candidates) {
+          const parts = candidate?.content?.parts || [];
+          const text = parts.map(part => part?.text || '').join('');
+          if (text) return text;
+        }
+        return '';
+      }
+
+      async function streamGemini(prompt, assistantId) {
+        const payload = buildPayload(prompt);
+        const response = await fetch(STREAM_ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        if (!response.ok || !response.body) {
+          throw new Error(`Stream failed (${response.status})`);
+        }
+
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+        let assembled = '';
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const packets = buffer.split(/\n\n/);
+          buffer = packets.pop() || '';
+
+          for (const packet of packets) {
+            const lines = packet.split(/\r?\n/);
+            for (const line of lines) {
+              if (!line.startsWith('data:')) continue;
+              const data = line.slice(5).trim();
+              if (!data || data === '[DONE]') continue;
+              const chunk = JSON.parse(data);
+              const delta = extractDelta(chunk);
+              if (delta) {
+                assembled += delta;
+                upsertBubble(assistantId, assembled, 'ai');
+              }
+            }
+          }
+        }
+
+        return assembled.trim();
+      }
+
+      async function fallbackGemini(prompt) {
+        const payload = buildPayload(prompt);
+        const response = await fetch(FALLBACK_ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!response.ok) {
+          const detail = await response.text().catch(() => '');
+          throw new Error(detail || `Request failed (${response.status})`);
+        }
+        const data = await response.json();
+        return extractDelta(data).trim();
+      }
+
+      async function sendPrompt() {
+        const prompt = promptInput.value.trim();
+        if (!prompt || state.generating) return;
+
+        addMessage('user', prompt);
+        promptInput.value = '';
+        setLoading(true);
+
+        const assistantId = `assistant-${Date.now()}`;
+        addMessage('ai', '', { loading: true, id: assistantId });
+
+        try {
+          let answer = '';
+          try {
+            answer = await streamGemini(prompt, assistantId);
+          } catch (streamError) {
+            answer = await fallbackGemini(prompt);
+            if (answer) upsertBubble(assistantId, answer, 'ai');
+          }
+
+          if (!answer) {
+            throw new Error('Empty Gemini response');
+          }
+
+          upsertBubble(assistantId, answer, 'ai');
+        } catch (error) {
+          upsertBubble(assistantId, 'I could not complete the request right now. Check your network, API key, or model name and try again.', 'ai');
+        } finally {
+          setLoading(false);
+        }
+      }
+
+      openAi.addEventListener('click', openOverlay);
+      helpBtn.addEventListener('click', openOverlay);
+      closeAi.addEventListener('click', closeOverlay);
+      cancelCamera.addEventListener('click', closeOverlay);
+      cameraTrigger.addEventListener('click', startCamera);
+      captureQuestion.addEventListener('click', captureQuestionText);
+      clockButton.addEventListener('click', toggleTimer);
+
+      chatForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        sendPrompt();
+      });
+
+      promptInput.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' && !event.shiftKey) {
+          event.preventDefault();
+          sendPrompt();
+        }
+      });
+
+      overlay.addEventListener('click', (event) => {
+        if (event.target === overlay) {
+          closeOverlay();
+        }
+      });
+
+      quizOverlay.addEventListener('click', (event) => {
+        if (event.target === quizOverlay) {
+          closeQuizOverlay();
+        }
+      });
+
+      quizLaunchers.forEach(button => {
+        button.addEventListener('click', () => {
+          const quizId = button.dataset.quiz || button.dataset.quizCard || 'hard-math';
+          openQuiz(quizId);
+        });
+      });
+
+      quizCards.forEach(card => {
+        card.addEventListener('click', () => {
+          selectQuiz(card.dataset.quizCard);
+        });
+      });
+
+      closeQuiz.addEventListener('click', closeQuizOverlay);
+      closeQuizTwo.addEventListener('click', closeQuizOverlay);
+      startQuiz.addEventListener('click', () => {
+        addMessage('system', `Opened ${quizTitle.textContent} for revision. Start the first question when ready.`, { id: `quiz-${Date.now()}` });
+        closeQuizOverlay();
+      });
+
+      addMessage('ai', 'Master Tutor Mode is ready. Capture a textbook question or type one and I will break it down step by step.', { id: 'welcome' });
+      addMessage('system', 'Tip: Tap the AI Assistant card or the floating help button to open the fullscreen tutor workspace.', { id: 'tip' });
+
+      updateClockUI();
+      window.addEventListener('beforeunload', stopCamera);
+    })();
+  </script>
+</body>
+</html>
